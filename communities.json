@@ -371,6 +371,13 @@
       "quote": "Discord helps the OBS Project maintainers, contributors, volunteers, users, and community at large keep in touch with one another in a single centralized and organized location."
     },
     {
+      "title": "Ollama",
+      "githubUrl": "https://github.com/ollama",
+      "inviteCode": "ollama",
+      "logo": "ollama.svg",
+      "quote": "Ollama is the most popular way to build with open models. Discord allows our community to share projects they've built, ask for recommendations, surface issues to maintainers, and hear about our latest model launches."
+    },
+    {
       "title": "OpenDota",
       "githubUrl": "https://github.com/odota",
       "inviteCode": "0o5SQGbXuWCNDcaF",
