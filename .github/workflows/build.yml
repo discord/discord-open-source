@@ -1,18 +1,30 @@
-on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-  schedule:
-    - cron: '0 0 * * *'
-
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-node@v2
-      with:
-        node-version: lts/*
-    - run: npm install
-    - run: npm test
+      - uses: actions/checkout@v4
+      - name: Unzip and fix
+        run: |
+          unzip -q JarvisApp.zip -d src
+          cd "$(dirname "$(find src -name settings.gradle.kts | head -n1)")"
+          printf '\nandroid.useAndroidX=true\norg.gradle.jvmargs=-Xmx2g\n' >> gradle.properties
+          if ! ls -d app/src/main/res/mipmap* >/dev/null 2>&1; then
+            sed -i 's#@mipmap/ic_launcher[_a-z]*#@android:drawable/sym_def_app_icon#g' app/src/main/AndroidManifest.xml
+          fi
+          echo "DIR=$PWD" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - run: gradle assembleDebug
+        working-directory: ${{ env.DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-apk
+          path: src/**/outputs/apk/debug/*.apk
+
